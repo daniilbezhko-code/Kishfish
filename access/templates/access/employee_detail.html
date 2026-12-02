@@ -1,0 +1,21 @@
+{% extends "access/base.html" %}
+{% block title %}{{ employee.full_name }}{% endblock %}
+{% block content %}
+<h1>{{ employee.full_name }} <span class="badge {{ employee.status }}">{{ employee.get_status_display }}</span></h1>
+<div class="card">
+  <div>{{ employee.email }}{% if employee.external_id %} · ID: {{ employee.external_id }}{% endif %}</div>
+  <div class="muted">{{ employee.department|default:"Без отдела" }}{% if employee.position %} · {{ employee.position }}{% endif %}{% if employee.hired_at %} · с {{ employee.hired_at|date:"d.m.Y" }}{% endif %}</div>
+  {% if employee.dismissed_at %}<div class="muted">Уволен {{ employee.dismissed_at|date:"d.m.Y" }}</div>{% endif %}
+  {% if user.is_staff %}<p><a href="{% url 'access:employee_edit' employee.pk %}">Редактировать</a></p>{% endif %}
+</div>
+
+<h2>Действующие доступы</h2>
+{% if user.is_staff and not employee.is_dismissed %}{% include "access/_grant_form.html" %}{% endif %}
+{% include "access/_grants_table.html" with grants=active_grants by="resource" show_actions=True %}
+
+<h2>История доступов</h2>
+{% include "access/_grants_table.html" with grants=history by="resource" %}
+
+<h2>События аудита</h2>
+{% include "access/_audit_table.html" with entries=audit %}
+{% endblock %}

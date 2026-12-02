@@ -1,0 +1,16 @@
+{% extends "access/base.html" %}
+{% block content %}
+<h1>Обзор</h1>
+<div class="stats">
+  <div class="card stat"><b>{{ employees_total }}</b><span>действующих сотрудников</span></div>
+  <div class="card stat"><b>{{ resources_total }}</b><span>активных ресурсов</span></div>
+  <div class="card stat"><b>{{ grants_total }}</b><span>действующих доступов</span></div>
+  <div class="card stat"><b>{{ high_risk_total }}</b><span>доступов к критичным ресурсам</span></div>
+</div>
+
+<h2>Истекают в ближайшие 7 дней</h2>
+{% include "access/_grants_table.html" with grants=expiring by="both" show_actions=True %}
+
+<h2>Последние события</h2>
+{% include "access/_audit_table.html" with entries=recent_audit %}
+{% endblock %}

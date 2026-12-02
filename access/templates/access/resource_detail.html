@@ -1,0 +1,18 @@
+{% extends "access/base.html" %}
+{% block title %}{{ resource.name }}{% endblock %}
+{% block content %}
+<h1>{{ resource.name }} <span class="badge {{ resource.risk_level }}">{{ resource.get_risk_level_display }}</span></h1>
+<div class="card">
+  <div>{{ resource.get_kind_display }} · <code>{{ resource.slug }}</code>{% if not resource.is_active %} · <b>отключён</b>{% endif %}</div>
+  <div class="muted">Владелец: {{ resource.owner|default:"не назначен" }}</div>
+  {% if resource.description %}<p>{{ resource.description|linebreaksbr }}</p>{% endif %}
+  {% if user.is_staff %}<p><a href="{% url 'access:resource_edit' resource.pk %}">Редактировать</a></p>{% endif %}
+</div>
+
+<h2>Кто имеет доступ</h2>
+{% if user.is_staff and resource.is_active %}{% include "access/_grant_form.html" %}{% endif %}
+{% include "access/_grants_table.html" with grants=active_grants by="employee" show_actions=True %}
+
+<h2>События аудита</h2>
+{% include "access/_audit_table.html" with entries=audit %}
+{% endblock %}

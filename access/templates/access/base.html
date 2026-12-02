@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Управление доступами{% endblock %}</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1d2330; --muted:#6b7385; --line:#e3e6ec; --accent:#2f5bea; --danger:#c62828; --ok:#2e7d32; --warn:#b26a00; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#14171d; --card:#1c2029; --text:#e8eaf0; --muted:#98a0b3; --line:#2d3340; --accent:#7d9bff; --danger:#ef7b7b; --ok:#6fcf74; --warn:#e8b04a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  header { background:var(--card); border-bottom:1px solid var(--line); }
+  nav { max-width:1100px; margin:0 auto; padding:10px 20px; display:flex; gap:18px; align-items:center; flex-wrap:wrap; }
+  nav a { color:var(--text); text-decoration:none; }
+  nav a:hover { color:var(--accent); }
+  nav .brand { font-weight:700; margin-right:8px; }
+  nav .spacer { flex:1; }
+  nav form { display:inline; margin:0; }
+  main { max-width:1100px; margin:0 auto; padding:24px 20px 60px; }
+  h1 { font-size:24px; margin:0 0 16px; } h2 { font-size:17px; margin:28px 0 10px; }
+  a { color:var(--accent); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:16px; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin-bottom:8px; }
+  .stat b { display:block; font-size:30px; line-height:1.1; } .stat span { color:var(--muted); }
+  table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  th, td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  tr:last-child td { border-bottom:none; }
+  .table-wrap { overflow-x:auto; }
+  input, select, textarea, button { font:inherit; padding:7px 10px; border:1px solid var(--line); border-radius:7px; background:var(--card); color:var(--text); }
+  button, .btn { background:var(--accent); color:#fff; border-color:var(--accent); cursor:pointer; text-decoration:none; display:inline-block; }
+  button.danger { background:transparent; color:var(--danger); border-color:var(--danger); }
+  button.link { background:none; border:none; color:var(--accent); padding:0; }
+  .toolbar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; align-items:center; }
+  .inline-form { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .badge { display:inline-block; padding:1px 9px; border-radius:99px; font-size:12px; border:1px solid var(--line); }
+  .badge.high, .badge.dismissed { color:var(--danger); border-color:var(--danger); }
+  .badge.medium, .badge.on_leave { color:var(--warn); border-color:var(--warn); }
+  .badge.low, .badge.active { color:var(--ok); border-color:var(--ok); }
+  .muted { color:var(--muted); }
+  .messages { list-style:none; padding:0; margin:0 0 16px; }
+  .messages li { padding:10px 14px; border-radius:8px; margin-bottom:6px; background:var(--card); border:1px solid var(--line); }
+  .messages .error { border-color:var(--danger); color:var(--danger); } .messages .success { border-color:var(--ok); }
+  .pager { display:flex; gap:14px; margin-top:14px; align-items:center; }
+  .form-row { margin-bottom:12px; } .form-row label { display:block; font-weight:600; margin-bottom:4px; }
+  .form-row input, .form-row select, .form-row textarea { width:100%; max-width:520px; }
+  .errorlist { color:var(--danger); list-style:none; padding:0; margin:4px 0; }
+  .help { color:var(--muted); font-size:13px; }
+  code, pre { font-family:ui-monospace,Menlo,Consolas,monospace; }
+  pre.key { background:var(--bg); border:1px solid var(--line); padding:12px; border-radius:8px; overflow-x:auto; font-size:14px; }
+</style>
+</head>
+<body>
+<header>
+  <nav>
+    <a class="brand" href="{% url 'access:dashboard' %}">🔐 Доступы</a>
+    <a href="{% url 'access:employee_list' %}">Сотрудники</a>
+    <a href="{% url 'access:resource_list' %}">Ресурсы</a>
+    <a href="{% url 'access:audit_list' %}">Аудит</a>
+    {% if user.is_staff %}<a href="{% url 'access:apikey_list' %}">Интеграции</a><a href="{% url 'admin:index' %}">Админка</a>{% endif %}
+    <span class="spacer"></span>
+    {% if user.is_authenticated %}
+      <span class="muted">{{ user.get_username }}</span>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link" type="submit">Выйти</button></form>
+    {% endif %}
+  </nav>
+</header>
+<main>
+  {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

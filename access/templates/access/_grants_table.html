@@ -1,0 +1,26 @@
+<div class="table-wrap">
+<table>
+  <thead><tr>{% if by == "both" %}<th>Сотрудник</th><th>Ресурс</th>{% elif by == "resource" %}<th>Ресурс</th>{% else %}<th>Сотрудник</th>{% endif %}<th>Уровень</th><th>Выдан</th><th>Действует до</th><th>Основание</th>{% if show_actions and user.is_staff %}<th></th>{% endif %}</tr></thead>
+  <tbody>
+  {% for g in grants %}
+    <tr>
+      {% if by == "both" or by != "resource" %}<td><a href="{{ g.employee.get_absolute_url }}">{{ g.employee.full_name }}</a></td>{% endif %}{% if by == "both" or by == "resource" %}<td><a href="{{ g.resource.get_absolute_url }}">{{ g.resource.name }}</a></td>{% endif %}
+      <td>{{ g.get_level_display }}</td>
+      <td>{{ g.granted_at|date:"d.m.Y" }}{% if g.granted_by_label %}<br><span class="muted">{{ g.granted_by_label }}</span>{% endif %}</td>
+      <td>{{ g.expires_at|date:"d.m.Y"|default:"бессрочно" }}{% if g.revoked_at %}<br><span class="muted">отозван {{ g.revoked_at|date:"d.m.Y" }}</span>{% endif %}</td>
+      <td>{{ g.reason|default:"—" }}{% if g.revoke_reason %}<br><span class="muted">Отзыв: {{ g.revoke_reason }}</span>{% endif %}</td>
+      {% if show_actions and user.is_staff %}
+      <td>
+        <form method="post" action="{% url 'access:grant_revoke' g.pk %}" class="inline-form" onsubmit="return confirm('Отозвать доступ?')">
+          {% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+          <input name="reason" placeholder="Причина" size="14"><button class="danger" type="submit">Отозвать</button>
+        </form>
+      </td>
+      {% endif %}
+    </tr>
+  {% empty %}
+    <tr><td colspan="7" class="muted">Нет записей.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>

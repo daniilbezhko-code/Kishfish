@@ -1,0 +1,11 @@
+{% extends "access/base.html" %}
+{% block title %}Ключ создан{% endblock %}
+{% block content %}
+<h1>Ключ «{{ key.name }}» создан</h1>
+<div class="card">
+  <p><b>Скопируйте ключ сейчас: повторно он показан не будет.</b> В базе хранится только его хэш.</p>
+  <pre class="key">{{ raw_key }}</pre>
+  <p class="muted">Пример: <code>curl -H "Authorization: Bearer {{ raw_key }}" {{ request.scheme }}://{{ request.get_host }}/api/v1/employees/</code></p>
+  <a class="btn" href="{% url 'access:apikey_list' %}">К списку ключей</a>
+</div>
+{% endblock %}

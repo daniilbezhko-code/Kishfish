@@ -1,0 +1,18 @@
+<form method="post" action="{% url 'access:grant_create' %}" class="inline-form card">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.path }}">
+  {% if employee %}
+    <input type="hidden" name="employee" value="{{ employee.pk }}">
+  {% else %}
+    <select name="employee" required><option value="">Сотрудник…</option>{% for e in employees %}<option value="{{ e.pk }}">{{ e.full_name }}</option>{% endfor %}</select>
+  {% endif %}
+  {% if resource %}
+    <input type="hidden" name="resource" value="{{ resource.pk }}">
+  {% else %}
+    <select name="resource" required><option value="">Ресурс…</option>{% for r in resources %}<option value="{{ r.pk }}">{{ r.name }}</option>{% endfor %}</select>
+  {% endif %}
+  <select name="level">{% for value, label in levels %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
+  <input type="date" name="expires_on" title="Действует до (необязательно)">
+  <input name="reason" placeholder="Основание" size="24">
+  <button type="submit">Выдать доступ</button>
+</form>
